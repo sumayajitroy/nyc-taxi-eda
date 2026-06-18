@@ -1,128 +1,358 @@
-## New York City Yellow Taxi Data Analysis (EDA)
-An exploratory data analysis (EDA) project on 2023 NYC Yellow Taxi trip records, uncovering patterns in demand, revenue, pricing, and customer experience to help optimize taxi operations.
+#  New York City Yellow Taxi Data Analysis (EDA)
 
+An Exploratory Data Analysis (EDA) project on the 2023 New York City Yellow Taxi trip records dataset. This project uncovers patterns in passenger demand, revenue generation, pricing behavior, operational efficiency, and customer experience to support data-driven business decisions.
 
-## Project Overview
-As an analyst at an upcoming taxi operation in NYC, this project uses 2023 trip data from the NYC Taxi and Limousine Commission (TLC) to derive insights that can drive strategic decisions around service efficiency, revenue maximization, and passenger experience.
+---
 
-Key Focus Areas: 
+##  Project Overview
 
-Temporal Analysis — Hourly, daily, and monthly demand patterns
-Financial Analysis — Revenue trends, fare-distance relationships, tip behavior
-Geographical Analysis — Zone-wise trip density and pickup/dropoff hotspots
-Operational Efficiency — Slow routes, busiest hours, weekday vs. weekend traffic
-Pricing Strategy — Fare per mile by time, vendor, distance tier, and passenger count
-Customer Experience — Tip patterns, surcharge analysis, passenger count trends
+As a data analyst for a new taxi service operating in New York City, the objective of this project is to analyze historical taxi trip data from the NYC Taxi & Limousine Commission (TLC) and generate actionable insights that can improve:
 
+- Fleet utilization
+- Revenue optimization
+- Pricing strategies
+- Customer satisfaction
+- Operational efficiency
 
-## Project Structure
-NYC_Taxi_EDA/
+The analysis covers the entire year of 2023 using Yellow Taxi trip records.
+
+---
+
+##  Key Focus Areas
+
+### Temporal Analysis
+- Hourly demand patterns
+- Daily demand trends
+- Monthly and seasonal variations
+
+### Financial Analysis
+- Revenue trends
+- Fare vs. distance relationship
+- Tip behavior analysis
+- Payment type analysis
+
+### Geographical Analysis
+- Pickup hotspot identification
+- Dropoff hotspot identification
+- Zone-level trip density mapping
+
+### Operational Efficiency
+- Slowest routes
+- Busiest operating hours
+- Weekday vs. weekend traffic patterns
+
+### Pricing Strategy
+- Fare per mile analysis
+- Vendor-wise pricing patterns
+- Passenger count impact on fares
+- Distance tier pricing comparison
+
+### Customer Experience
+- Tip percentage analysis
+- Passenger count trends
+- Surcharge usage patterns
+
+---
+
+#  Project Structure
+
+```text
+nyc-taxi-eda/
 │
 ├── trip_records/
-│   ├── 2023-1.parquet          # Monthly trip data (12 files for Jan–Dec 2023)
-│   ├── 2023-2.parquet
-│   └── ...
+│   ├── yellow_tripdata_2023-01.parquet
+│   ├── yellow_tripdata_2023-02.parquet
+│   ├── ...
+│   └── yellow_tripdata_2023-12.parquet
 │
 ├── taxi_zones/
-│   ├── taxi_zones.shp          # Shapefile for geographic zone mapping
+│   ├── taxi_zones.shp
 │   ├── taxi_zones.dbf
 │   ├── taxi_zones.shx
 │   ├── taxi_zones.prj
-│   ├── taxi_zones.sbn
-│   ├── taxi_zones.sbx
-│   └── taxi_zones.shp.xml
+│   └── other shapefile components
 │
-├── nyc_taxi_2023_sampled.parquet           # Sampled combined dataset (generated)
-├── EDA_NYC_Taxi_Analysis_Sumayajit_Roy.ipynb  # Main notebook
-├── requirements.txt                        # Python dependencies
-└── README.md                               # Project documentation
+├── NYC_Taxi_2023_EDA.ipynb
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
 
+---
 
-## Dataset
-Source: NYC TLC Trip Record Data
+#  Dataset
 
-The dataset contains Yellow Taxi trip records for all 12 months of 2023 in Parquet format.
+### Source
 
-FieldDescriptionVendorIDTechnology provider (1 = Creative Mobile, 2 = VeriFone)tpep_pickup_datetimeMeter engagement timestamptpep_dropoff_datetimeMeter disengagement timestamppassenger_countNumber of passengers (driver-entered)trip_distanceElapsed trip distance in milesPULocationIDPickup taxi zone IDDOLocationIDDropoff taxi zone IDRatecodeIDRate code (Standard, JFK, Newark, etc.)payment_typePayment method (Credit, Cash, etc.)fare_amountMetered faretip_amountTip (auto-populated for credit card)total_amountTotal charged to passengercongestion_surchargeNYS congestion surchargeairport_feeAirport pickup fee (LaGuardia/JFK)
+NYC Taxi & Limousine Commission (TLC)
 
+Dataset:
+Yellow Taxi Trip Records – 2023
 
-## Pipeline & Methodology
-1. Data Preparation & Sampling
-Read all 12 monthly Parquet files
-Sampled 5% of trips per hour per date to create a representative combined dataset (~250,000–300,000 rows)
-Saved the combined sample as nyc_taxi_2023_sampled.parquet for reuse
+---
 
+## Important Features
 
-2. Data Cleaning
-Reset index and dropped unnecessary columns (store_and_fwd_flag)
-Combined duplicate airport fee columns (airport_fee + Airport_fee) into one
-Clipped negative monetary values to 0 for surcharge columns
-Imputed missing passenger_count with median; filled RatecodeID with mode
-Filled missing congestion_surcharge and airport_fee_combined with 0
-Removed outliers: zero-distance/high-fare trips, trips >250 miles, invalid payment types, and passenger counts >6
+| Column | Description |
+|----------|-------------|
+| VendorID | Taxi technology provider |
+| tpep_pickup_datetime | Pickup timestamp |
+| tpep_dropoff_datetime | Dropoff timestamp |
+| passenger_count | Number of passengers |
+| trip_distance | Distance traveled (miles) |
+| PULocationID | Pickup location zone ID |
+| DOLocationID | Dropoff location zone ID |
+| RatecodeID | Trip rate category |
+| payment_type | Payment method |
+| fare_amount | Base fare charged |
+| tip_amount | Tip amount |
+| total_amount | Total amount charged |
+| congestion_surcharge | NYC congestion surcharge |
+| airport_fee | Airport pickup fee |
 
+---
 
-3. Exploratory Data Analysis
-# General EDA
-Classified all variables into numerical and categorical types
-Temporal: hourly, daily (day of week), and monthly pickup trends
-Financial: monthly revenue, quarterly revenue share, fare vs. distance/duration/passengers, tip vs. distance, payment type distribution
-Geographical: merged trip data with shapefile zones; plotted choropleth map of trip density by zone
+#  Data Processing Pipeline
 
+## 1. Data Collection
 
-# Detailed EDA
-Operational Efficiency: slow route identification by speed, busiest hours, weekday vs. weekend traffic, top pickup/dropoff zones, night-hour zone analysis, pickup-to-dropoff ratios
-Pricing Strategy: fare per mile by passenger count, hour, day, vendor, and distance tier (0–2, 2–5, 5+ miles)
-Customer Experience: tip percentage by distance, passenger count, and hour; low vs. high tip comparison; surcharge frequency by hour and zone
+- Loaded all 12 monthly Parquet files
+- Combined yearly trip data
+- Integrated NYC Taxi Zone shapefiles
 
+---
 
-4. Conclusion & Recommendations
-Demand-based routing and dispatching recommendations
-Strategic cab positioning across zones by time, day, and season
-Data-driven pricing adjustments to maximize revenue while staying competitive
+## 2. Data Sampling
 
+To reduce computational overhead while maintaining representativeness:
 
+- Sampled approximately 5% of trips per hour per day
+- Preserved temporal distribution
+- Generated a reusable sampled dataset
 
-## Key Findings
-Demand peaks during daytime and evening hours; airports and commercial districts are the busiest zones
-Short trips (<2 miles) yield the highest fare per mile
-Trip distance and duration are the strongest predictors of fare amount
-Tipping behavior correlates with higher total fares; cash trips show zero tips by default
-Congestion surcharges are frequently applied in high-traffic urban zones
-Weekday vs. weekend demand follows distinct patterns, requiring flexible dispatch strategies
+---
 
+## 3. Data Cleaning
 
+### Missing Value Treatment
 
-## Getting Started
-Prerequisites
+- Filled `passenger_count` using median
+- Filled `RatecodeID` using mode
+- Replaced missing surcharge values with 0
 
-Python 3.8+
-Jupyter Notebook or JupyterLab
-2023 NYC TLC trip record Parquet files (download from TLC site)
-taxi_zones shapefile folder
+### Feature Engineering
 
+- Extracted:
+  - Hour
+  - Day
+  - Month
+  - Weekday
 
-Installation
+### Data Quality Checks
 
-bash# Clone the repository
-git clone https://github.com/your-username/nyc-taxi-eda.git
+- Removed unrealistic passenger counts (>6)
+- Removed invalid payment types
+- Removed extremely long trips (>250 miles)
+- Removed zero-distance high-fare anomalies
+- Corrected monetary inconsistencies
+
+---
+
+#  Exploratory Data Analysis
+
+## General Analysis
+
+### Dataset Overview
+
+- Shape analysis
+- Data type inspection
+- Missing value analysis
+- Statistical summaries
+
+### Temporal Analysis
+
+- Hourly trip volume
+- Daily trip trends
+- Monthly demand fluctuations
+
+### Revenue Analysis
+
+- Monthly revenue
+- Quarterly revenue contribution
+- Fare distribution
+
+### Geographic Analysis
+
+- Zone-wise trip density
+- Pickup hotspots
+- Dropoff hotspots
+- Choropleth mapping
+
+---
+
+## Advanced Analysis
+
+### Operational Efficiency
+
+- Average speed by route
+- Congested travel corridors
+- Busiest operating hours
+- Pickup/dropoff imbalance analysis
+
+### Pricing Strategy
+
+- Fare per mile by:
+  - Hour
+  - Day
+  - Vendor
+  - Passenger count
+  - Distance category
+
+### Customer Experience
+
+- Tip percentage patterns
+- Tip behavior by payment type
+- Surcharge frequency analysis
+- Passenger occupancy trends
+
+---
+
+#  Key Findings
+
+### Demand Trends
+
+- Taxi demand peaks during morning and evening rush hours.
+- Airports and commercial districts generate the highest trip volumes.
+- Weekday demand differs significantly from weekend demand.
+
+### Revenue Insights
+
+- Short-distance trips produce the highest fare per mile.
+- Fare amount increases strongly with trip distance and duration.
+- Revenue is concentrated in a small number of high-demand zones.
+
+### Customer Behavior
+
+- Credit card users contribute most tip revenue.
+- Cash payments frequently record zero tips.
+- Higher fares generally result in higher tip percentages.
+
+### Operational Insights
+
+- Traffic congestion significantly affects route efficiency.
+- Certain zones consistently experience high pickup demand.
+- Strategic cab placement can improve utilization rates.
+
+---
+
+#  Business Recommendations
+
+### Fleet Management
+
+- Increase taxi availability during peak demand hours.
+- Deploy additional vehicles near airport zones.
+
+### Revenue Optimization
+
+- Focus operations on high-demand commercial areas.
+- Use demand-based resource allocation strategies.
+
+### Customer Experience
+
+- Improve service availability in underserved zones.
+- Reduce waiting times during rush hours.
+
+### Operational Efficiency
+
+- Optimize routes using congestion insights.
+- Rebalance taxis between pickup and dropoff hotspots.
+
+---
+
+#  Getting Started
+
+## Prerequisites
+
+- Python 3.8+
+- Jupyter Notebook or JupyterLab
+
+---
+
+## Installation
+
+### Clone Repository
+
+```bash
+git clone https://github.com/sumayajitroy/nyc-taxi-eda.git
 cd nyc-taxi-eda
+```
 
-## Install dependencies
+### Install Dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-## Launch the notebook
-jupyter notebook EDA_NYC_Taxi_Analysis_Sumayajit_Roy.ipynb
+### Launch Notebook
 
+```bash
+jupyter notebook
+```
 
-Note: Place all 12 Parquet files in a trip_records/ folder and the shapefile files in a taxi_zones/ folder. Update the folder paths in the notebook to use relative paths, e.g., trip_records/ instead of the full Windows path.
+Open:
 
+```text
+NYC_Taxi_2023_EDA.ipynb
+```
 
-## Dependencies
-See requirements.txt for the full list of required packages.
+---
 
-## Author
-Sumayajit Roy
+#  Required Libraries
 
-## License
-This project is intended for educational purposes.
+Major libraries used:
+
+- pandas
+- numpy
+- matplotlib
+- seaborn
+- geopandas
+- shapely
+- pyarrow
+- jupyter
+
+For the complete list:
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+#  Skills Demonstrated
+
+- Data Cleaning
+- Data Wrangling
+- Exploratory Data Analysis (EDA)
+- Feature Engineering
+- Geospatial Analysis
+- Data Visualization
+- Business Insight Generation
+- Python Data Analytics
+
+---
+
+#  Author
+
+**Sumayajit Roy**
+
+- BCA, Assam University
+- Executive Diploma in AI & ML (IIIT Bangalore)
+- MSc Machine Learning & Artificial Intelligence (LJMU)
+
+GitHub: https://github.com/sumayajitroy
+
+---
+
+#  License
+
+This project is intended for educational and portfolio purposes only.
